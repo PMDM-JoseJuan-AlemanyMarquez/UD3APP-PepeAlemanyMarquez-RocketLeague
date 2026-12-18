@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data.dart';
+import 'video.dart';
 
 class Competiciones extends StatelessWidget {
   const Competiciones({super.key});
@@ -9,7 +10,12 @@ class Competiciones extends StatelessWidget {
         itemCount: partidos.length,
         itemBuilder: (context, i) {
           final p = partidos[i];
-          return Container(
+          return GestureDetector(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => VideoScreen(partido: p)),
+            ),
+            child: Container(
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -43,13 +49,14 @@ class Competiciones extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.calendar_today, color: naranja, size: 20),
+                      const Icon(Icons.play_circle, color: naranja, size: 20),
                       const SizedBox(width: 6),
-                      Text('${p.fecha}', style: const TextStyle(color: Colors.white60)),
+                      Text('Ver vídeo  ·  ${p.fecha}', style: const TextStyle(color: Colors.white60)),
                     ],
                   ),
                 ],
               ),
+            ),
           );
         },
       );
