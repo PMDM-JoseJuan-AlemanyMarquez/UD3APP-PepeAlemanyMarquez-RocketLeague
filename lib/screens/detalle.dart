@@ -1,10 +1,58 @@
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 import '../data.dart';
 import 'equipos.dart';
 
-class Detalle extends StatelessWidget {
+class Detalle extends StatefulWidget {
   final Equipo equipo;
   const Detalle({super.key, required this.equipo});
+  @override
+  State<Detalle> createState() => _DetalleState();
+}
+
+class _DetalleState extends State<Detalle> {
+  final _player = AudioPlayer();
+  Duration _posicion = Duration.zero;
+  Duration _duracion = Duration.zero;
+  bool _sonando = false;
+  bool _listo = false;
+  int? _abierto;
+
+  @override
+  void initState() {
+    super.initState();
+    _player.positionStream.listen((p) {
+      if (mounted) setState(() => _posicion = p);
+    });
+    _player.playerStateStream.listen((estado) {
+      if (estado.processingState == ProcessingState.completed) {
+        _player.pause();
+        _player.seek(Duration.zero);
+      }
+      if (mounted) setState(() => _sonando = estado.playing);
+    });
+    _cargar();
+  }
+
+  Future<void> _cargar() async {
+    try {
+      final d = await _player.setAsset(widget.equipo.audio);
+      if (mounted) {
+        setState(() {
+          _duracion = d ?? Duration.zero;
+          _listo = true;
+        });
+      }
+    } catch (_) {
+      // Sin archivo: el botón queda desactivado.
+    }
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
 
   Widget titulo(String t) => Padding(
         padding: const EdgeInsets.only(top: 22, bottom: 8),
@@ -13,7 +61,8 @@ class Detalle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final e = equipo;
+    final e = widget.equipo;
+    final max = _duracion.inMilliseconds.toDouble();
     return Scaffold(
       appBar: AppBar(title: Text(e.nombre), backgroundColor: e.color),
       body: ListView(
@@ -40,6 +89,33 @@ class Detalle extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(color: tarjeta, borderRadius: BorderRadius.circular(16)),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        iconSize: 44,
+                        color: naranja,
+                        icon: Icon(_sonando ? Icons.pause_circle : Icons.play_circle),
+                        onPressed: _listo ? () => _sonando ? _player.pause() : _player.play() : null,
+                      ),
+                      Expanded(
+                        child: Slider(
+                          activeColor: naranja,
+                          max: max,
+                          value: _posicion.inMilliseconds.toDouble().clamp(0, max),
+                          onChanged: _listo ? (v) => _player.seek(Duration(milliseconds: v.toInt())) : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!_listo)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text('Falta el audio ${e.audio}', style: const TextStyle(color: Colors.white54)),
+                  ),
                 titulo('Plantilla 2026'),
                 Wrap(
                   spacing: 8,
@@ -54,21 +130,25 @@ class Detalle extends StatelessWidget {
                       ),
                   ],
                 ),
-                titulo('Trofeos'),
-                for (final trofeo in e.trofeos)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: tarjeta,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.emoji_events, color: Colors.amber, size: 26),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(trofeo, style: const TextStyle(fontWeight: FontWeight.bold))),
-                      ],
+                titulo('Trofeos (pulsa para ampliar)'),
+                for (var i = 0; i < e.trofeos.length; i++)
+                  GestureDetector(
+                    onTap: () => setState(() => _abierto = _abierto == i ? null : i),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: EdgeInsets.all(_abierto == i ? 26 : 14),
+                      decoration: BoxDecoration(
+                        color: _abierto == i ? Colors.amber.shade800 : tarjeta,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.emoji_events, color: Colors.amber, size: _abierto == i ? 48 : 26),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(e.trofeos[i], style: const TextStyle(fontWeight: FontWeight.bold))),
+                        ],
+                      ),
                     ),
                   ),
                 const SizedBox(height: 24),

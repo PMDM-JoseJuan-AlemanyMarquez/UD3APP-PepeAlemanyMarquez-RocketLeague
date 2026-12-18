@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import '../data.dart';
 import 'detalle.dart';
 
-Widget escudo(Equipo e, double alto) => Image.asset(
+Widget escudo(Equipo e, double alto) => Hero(
+      tag: e.id,
+      child: Image.asset(
         e.escudo,
         height: alto,
         width: alto,
         errorBuilder: (_, __, ___) => Icon(Icons.shield, size: alto, color: Colors.white),
+      ),
     );
 
 class Equipos extends StatelessWidget {

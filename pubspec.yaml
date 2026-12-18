@@ -8,6 +8,7 @@ dependencies:
   flutter:
     sdk: flutter
   video_player: ^2.10.1
+  just_audio: ^0.10.5
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -16,4 +17,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/audio/
     - assets/videos/
