@@ -59,9 +59,9 @@ flutter test
 
 Se conserva el `pubspec.lock` original. Si Flutter solicita una versión superior del SDK, usar una versión compatible con las restricciones que indica ese archivo.
 
-## Vídeo explicativo (máximo 4 minutos)
+## Vídeo explicativo
 
-Pendiente: añadir el enlace de YouTube del vídeo oculto (no listado), con demostración en AVD o móvil, explicación del funcionamiento y del código relevante, y una muestra del audio y el vídeo.
+[Ver demostración y explicación de RL Esports](https://youtu.be/f2KTLEKfq2I)
 
 ## Historial del repositorio
 
